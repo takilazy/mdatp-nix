@@ -1,0 +1,10 @@
+result
+result-*
+*.deb
+extracted/
+unpacked/
+control/
+mdatp_onboard.json
+*onboard*.json
+*offboard*.json
+*.log

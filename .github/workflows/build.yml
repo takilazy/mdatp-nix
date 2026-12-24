@@ -1,0 +1,33 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: cachix/install-nix-action@v31
+
+      - name: Check formatting
+        run: |
+          nix fmt -- --check \
+            flake.nix default.nix package.nix module.nix
+
+      - name: Check updater
+        run: nix-shell -p shellcheck --run "shellcheck update.sh"
+
+      - name: Check flake
+        run: nix flake check --print-build-logs
+
+      - name: Build Microsoft Defender
+        run: nix build .#mdatp --print-build-logs

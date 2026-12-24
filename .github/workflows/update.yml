@@ -1,0 +1,71 @@
+name: Update Microsoft Defender
+
+on:
+  schedule:
+    - cron: "23 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: mdatp-update
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: cachix/install-nix-action@v31
+
+      - name: Check for updates
+        run: |
+          nix-shell -p \
+            curl gnupg jq gzip dpkg xxd \
+            --run "./update.sh"
+
+      - name: Detect changes
+        id: changes
+        run: |
+          if git diff --quiet -- sources.json; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build updated package
+        if: steps.changes.outputs.changed == 'true'
+        run: nix flake check --print-build-logs
+
+      - name: Get version
+        if: steps.changes.outputs.changed == 'true'
+        id: version
+        run: |
+          echo "version=$(jq -r '.version' sources.json)" \
+            >> "$GITHUB_OUTPUT"
+
+      - name: Create pull request
+        if: steps.changes.outputs.changed == 'true'
+        uses: peter-evans/create-pull-request@v7
+        with:
+          branch: automated/update-mdatp
+          delete-branch: true
+          add-paths: sources.json
+          commit-message: "mdatp: update to ${{ steps.version.outputs.version }}"
+          title: "mdatp: update to ${{ steps.version.outputs.version }}"
+          body: |
+            Automated Microsoft Defender for Endpoint update.
+
+            Verification completed:
+            - Microsoft GPG signature
+            - Pinned signing key fingerprint
+            - Repository metadata freshness
+            - Package index SHA256
+            - Package SHA256
+            - Nix flake build
+
+            Runtime compatibility requires manual validation.

@@ -1,0 +1,7 @@
+{
+  "version": "101.26102.0001",
+  "x86_64-linux": {
+    "url": "https://packages.microsoft.com/ubuntu/24.04/prod/pool/main/m/mdatp/mdatp_101.26102.0001_amd64.deb",
+    "hash": "sha256-RV329POLicG0Q8QVPVVTKn5MWmtBOHKagItCt2M/Lj4="
+  }
+}
