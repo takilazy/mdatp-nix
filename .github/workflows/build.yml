@@ -24,7 +24,7 @@ jobs:
             flake.nix default.nix package.nix module.nix
 
       - name: Check updater
-        run: nix-shell -p shellcheck --run "shellcheck update.sh"
+        run: nix develop .#updater --command shellcheck update.sh
 
       - name: Check flake
         run: nix flake check --print-build-logs

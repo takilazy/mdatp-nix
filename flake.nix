@@ -33,6 +33,18 @@
         inherit (pkgs) mdatp;
       };
 
+      devShells.${system}.updater = pkgs.mkShellNoCC {
+        packages = with pkgs; [
+          shellcheck
+          curl
+          gnupg
+          jq
+          gzip
+          dpkg
+          xxd
+        ];
+      };
+
       formatter.${system} = pkgs.nixfmt;
     };
 }
