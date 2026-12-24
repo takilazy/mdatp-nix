@@ -23,10 +23,7 @@ jobs:
       - uses: cachix/install-nix-action@v31
 
       - name: Check for updates
-        run: |
-          nix-shell -p \
-            curl gnupg jq gzip dpkg xxd \
-            --run "./update.sh"
+        run: nix develop .#updater --command ./update.sh
 
       - name: Detect changes
         id: changes
