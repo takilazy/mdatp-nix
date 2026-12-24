@@ -78,7 +78,7 @@ No flake support or additional Nix experimental features are required.
 
 let
   mdatp-nix = builtins.fetchTarball {
-    url = "https://github.com/takilazy/mdatp-nix/archive/refs/tags/v0.1.0.tar.gz";
+    url = "https://github.com/takilazy/mdatp-nix/archive/refs/heads/main.tar.gz";
   };
 in
 {
